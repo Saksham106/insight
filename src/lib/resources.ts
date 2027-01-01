@@ -32,6 +32,28 @@ export function openReaderKeys(previous: string[], key: string) {
   return [...previous.filter(id => id !== key), key].slice(-2);
 }
 
+// Page starts are zero-based pixel offsets. The toolbar and PDF.js use 1-based page numbers.
+export function readerWindow(offsets: number[], top: number, height: number) {
+  function at(y: number) {
+    let lo = 0, hi = offsets.length;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (offsets[mid] <= y) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+  const start = at(top);
+  const end = at(top + height - 1);
+  // On short slides, a page jump must still select the page at the top.
+  const guide = Math.min(height / 3, ((offsets[start + 1] ?? Infinity) - offsets[start]) / 2);
+  return {
+    page: at(top + guide) + 1,
+    first: Math.max(1, start),
+    last: Math.min(offsets.length, end + 2),
+  };
+}
+
 export const sections = {
   all: "All Economics",
   "1": "Unit 1 · Introduction to economics",

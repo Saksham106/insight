@@ -66,7 +66,8 @@ export function LegalPage({
       <footer className="legal-footer-shell">
         <div className="legal-footer">
           <span className="legal-footer-brand">Insight Academy</span>
-          <nav aria-label="Legal and contact links">
+          <nav aria-label="Footer links">
+            <Link href="/resources">Resources</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <a href="mailto:hello@myinsightacademy.com">Contact</a>
