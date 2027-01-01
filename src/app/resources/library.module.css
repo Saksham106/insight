@@ -28,8 +28,8 @@
 .row:only-of-type { border-radius:12px; }
 .row + .row { border-top:0; }
 .row div { display:flex; flex-wrap:wrap; gap:5px 12px; margin:4px 0 -5px -6px; }
-.row a { display:inline-flex; align-items:center; gap:7px; color:var(--color-accent-deep); padding:6px; font-size:14px; border-radius:6px; min-height:44px; font-weight:600; }
-.row a:hover { background:var(--color-accent-soft); }
+.shell .row button { display:inline-flex; align-items:center; gap:7px; color:var(--color-accent-deep); padding:6px; font-size:14px; border-radius:6px; min-height:44px; font-weight:600; }
+.shell .row button:hover { background:var(--color-accent-soft); }
 .row svg { flex-shrink:0; }
 .shell .reset { text-decoration:underline; padding:0; display:inline-flex; }
 @media(max-width:800px) {
