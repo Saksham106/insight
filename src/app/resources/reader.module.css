@@ -21,8 +21,11 @@
 .tools input { text-align:center; padding:4px 0; width:48px; border:1px solid var(--color-rule); border-radius:6px; font-size:16px; }
 .tools select { font-size:16px; min-height:44px; }
 .divider { height:22px; border-left:1px solid var(--color-rule); margin:0 8px; }
-.viewport { flex:1; overflow:auto; overscroll-behavior:contain; background:var(--color-paper-3); padding:16px; }
-.paper { margin:auto; background:white; box-shadow:var(--shadow-card); }
+.viewport { flex:1; min-height:0; overflow:auto; overflow-anchor:none; overscroll-behavior:none; background:var(--color-paper-3); padding:16px; }
+.stack { position:relative; margin:auto; display:flex; flex-direction:column; gap:12px; overflow-anchor:none; }
+.paper { position:relative; width:100%; flex:none; background:white; box-shadow:var(--shadow-card); overflow:hidden; }
+.paper p { position:absolute; inset:0; display:grid; place-items:center; }
+.canvas { position:absolute; inset:0; }
 .paper canvas, .paper img { display:block; width:100%; height:auto; }
 .canvas:not(:empty) ~ * { display:none; }
 .reader p { text-align:center; padding:18px; }

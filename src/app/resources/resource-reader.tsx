@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from "lucide-react";
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from "pdfjs-dist";
-import { openReaderKeys, type Resource } from "@/lib/resources";
+import { openReaderKeys, readerWindow, type Resource } from "@/lib/resources";
+import ratios from "@/lib/page-ratios.json";
 import css from "./reader.module.css";
 
 type Sheet = { title: string; rows: ([string, string?] | null)[][] };
@@ -53,13 +54,56 @@ function Workbook({ item }: { item: Resource }) {
   </>;
 }
 
+function SheetCanvas({ pdf, item, page }: { pdf?: PDFDocumentProxy; item: Resource; page: number }) {
+  const holder = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const root = holder.current;
+    if (!pdf || !root) return;
+    let stopped = false;
+    let render: RenderTask | undefined;
+    async function paint() {
+      const sheet = await pdf!.getPage(page);
+      if (stopped) return;
+      const original = sheet.getViewport({ scale: 1 });
+      const target = Math.min(2200, Math.max(1000, window.innerWidth * 2));
+      const scale = Math.min(target / original.width, 2900 / original.height);
+      const size = sheet.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(size.width);
+      canvas.height = Math.ceil(size.height);
+      canvas.setAttribute("aria-label", `${item.title}, page ${page}`);
+      render = sheet.render({ canvas, viewport: size });
+      await render.promise;
+      if (!stopped) {
+        canvas.dataset.rendered = String(page);
+        root!.replaceChildren(canvas);
+        sheet.cleanup();
+      }
+    }
+    // Rapid wheel and scrollbar jumps should not queue hundreds of renders.
+    const timer = window.setTimeout(() => {
+      void paint().catch(() => { if (!stopped) setError(true); });
+    }, page === 1 ? 0 : 75);
+    return () => { stopped = true; clearTimeout(timer); render?.cancel(); root.replaceChildren(); };
+  }, [item, pdf, page]);
+
+  return <>
+    <div ref={holder} className={css.canvas} />
+    {page === 1 ? /* eslint-disable-next-line @next/next/no-img-element */
+      <img src={cover(item)} alt={`${item.title} · first page`} fetchPriority="high" />
+      : <p>{error ? `Couldn’t render page ${page}.` : `Opening page ${page}…`}</p>}
+  </>;
+}
+
 function PdfReader({ item, active }: { item: Resource; active: boolean }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
-  const [page, setPage] = useState(1);
+  const [visible, setVisible] = useState({ page: 1, first: 1, last: 1 });
+  const { page } = visible;
   const [zoom, setZoom] = useState(100);
   const [error, setError] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
-  const holder = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,33 +140,57 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
     return () => { controller.abort(); void task?.destroy().catch(() => undefined); };
   }, [item]);
 
-  useEffect(() => {
-    const root = holder.current;
-    viewport.current?.scrollTo(0, 0);
-    if (!pdf || !root) return;
-    let stopped = false;
-    let render: RenderTask | undefined;
-    async function paint() {
-      const sheet = await pdf!.getPage(page);
-      if (stopped) return;
-      const original = sheet.getViewport({ scale: 1 });
-      const scale = Math.min(2200 / original.width, 2900 / original.height);
-      const size = sheet.getViewport({ scale });
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.ceil(size.width);
-      canvas.height = Math.ceil(size.height);
-      canvas.setAttribute("aria-label", `${item.title}, page ${page}`);
-      render = sheet.render({ canvas, viewport: size });
-      await render.promise;
-      if (!stopped) {
-        canvas.dataset.rendered = String(page);
-        root!.replaceChildren(canvas);
-        sheet.cleanup();
-      }
+  // Reserve every page at its real aspect ratio. Only paint the visible window
+  // plus a neighbor on each side, even in the 306-page paper.
+  const sizes = useMemo(() => {
+    const runs = (ratios as Record<string, number[][]>)[item.key];
+    return runs.flatMap(([count, ratio]) => Array<number>(count).fill(ratio));
+  }, [item.key]);
+  const offsets = useRef<number[]>([0]);
+  const anchor = useRef({ index: 0, fraction: 0 });
+  const stack = useRef<HTMLDivElement>(null);
+  const track = useCallback(() => {
+    const view = viewport.current;
+    if (!view?.clientHeight || !active) return;
+    const starts = offsets.current;
+    const next = readerWindow(starts, view.scrollTop, view.clientHeight);
+    const index = next.page - 1;
+    const span = (starts[index + 1] ?? stack.current!.offsetHeight) - starts[index];
+    anchor.current = { index, fraction: (view.scrollTop - starts[index]) / Math.max(1, span) };
+    setVisible(prev => prev.page === next.page && prev.first === next.first && prev.last === next.last ? prev : next);
+  }, [active]);
+
+  useLayoutEffect(() => {
+    const view = viewport.current!;
+    const list = stack.current!;
+    if (!active) return;
+    function measure() {
+      if (!list.offsetWidth || !view.clientHeight) return;
+      const starts = Array.from(list.children, el => (el as HTMLElement).offsetTop);
+      offsets.current = starts;
+      // A short final slide should be reachable at the top, too.
+      const last = list.lastElementChild as HTMLElement;
+      view.style.paddingBottom = `${Math.max(16, view.clientHeight - last.offsetHeight)}px`;
+      const { index, fraction } = anchor.current;
+      const span = (starts[index + 1] ?? list.offsetHeight) - starts[index];
+      view.scrollTop = starts[index] + fraction * span;
+      track();
     }
-    void paint().catch(() => { if (!stopped) setError(true); });
-    return () => { stopped = true; render?.cancel(); root.replaceChildren(); };
-  }, [item, pdf, page]);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(view);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [active, track, zoom]);
+
+  const go = useCallback((number: number) => {
+    const view = viewport.current;
+    const top = offsets.current[number - 1];
+    if (view && top !== undefined) {
+      view.scrollTo({ top, left: 0 });
+      track();
+    }
+  }, [track]);
 
   useEffect(() => {
     if (!active) return;
@@ -130,36 +198,40 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
-        setPage(n => Math.min(item.pages, Math.max(1, n + (e.key === "ArrowRight" ? 1 : -1))));
+        go(page + (e.key === "ArrowRight" ? 1 : -1));
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [item, active]);
+  }, [active, go, page]);
 
   return <>
     <div className={css.tools}>
-      <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)}><ChevronLeft /></button>
+      <button aria-label="Previous page" disabled={page === 1} onClick={() => go(page - 1)}><ChevronLeft /></button>
       <form onSubmit={e => { e.preventDefault(); (e.currentTarget.elements.namedItem("page") as HTMLInputElement).blur(); }}>
         <input key={page} name="page" aria-label="Page number" inputMode="numeric" defaultValue={page}
           onFocus={e => e.currentTarget.select()} onBlur={e => {
             const n = Number(e.currentTarget.value);
             const next = Number.isInteger(n) && n > 0 && n <= item.pages ? n : page;
-            e.currentTarget.value = String(next); setPage(next);
+            e.currentTarget.value = String(next);
+            if (next !== page) go(next);
           }} /> / {item.pages}
       </form>
-      <button aria-label="Next page" disabled={page === item.pages} onClick={() => setPage(page + 1)}><ChevronRight /></button>
+      <button aria-label="Next page" disabled={page === item.pages} onClick={() => go(page + 1)}><ChevronRight /></button>
       <span className={css.divider} />
       <button aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(zoom - 25)}><Minus /></button>
       <button aria-label="Fit width" onClick={() => setZoom(100)}>{zoom}%</button>
       <button aria-label="Zoom in" disabled={zoom >= 300} onClick={() => setZoom(zoom + 25)}><Plus /></button>
     </div>
-    <div ref={viewport} className={css.viewport}>
-      {error && <p role="alert">Couldn’t load the full preview. Reopen the file or download it above.</p>}
-      <div className={css.paper} style={{ width: `${zoom}%`, maxWidth: `${zoom * 10}px` }}>
-        <div ref={holder} className={css.canvas} />
-        {page === 1 ? /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={cover(item)} alt={`${item.title} · first page`} fetchPriority="high" /> : !error && <p role="status">Opening page {page}…</p>}
+    {error && <p role="alert">Couldn’t load the full preview. Reopen the file or download it above.</p>}
+    <div ref={viewport} className={css.viewport} onScroll={track} tabIndex={0} role="region" aria-label="Document pages">
+      <div className={css.stack} ref={stack} style={{ width: `${zoom}%`, maxWidth: `${zoom * 10}px` }}>
+        {sizes.map((ratio, index) => {
+          const n = index + 1;
+          return <div key={n} className={css.paper} data-page={n} style={{ aspectRatio: `1 / ${ratio}` }}>
+            {n >= visible.first && n <= visible.last && <SheetCanvas pdf={pdf} item={item} page={n} />}
+          </div>;
+        })}
       </div>
     </div>
   </>;
@@ -168,14 +240,25 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
 export function ResourceReader({ item, related, select, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [visited, setVisited] = useState([item.key]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = dialog.current!;
-    const before = document.body.style.overflow;
+    // The root, not just body, scrolls on the public library page. Freeze both,
+    // including drag/overscroll gestures on mobile and wheel events on the backdrop.
+    const root = document.documentElement;
+    const body = document.body;
+    const { scrollX, scrollY } = window;
+    const previous = { overflow: root.style.overflow, overscrollBehavior: root.style.overscrollBehavior };
+    const bodyStyles = { position: body.style.position, top: body.style.top, width: body.style.width, overflow: body.style.overflow };
     const origin = document.activeElement;
-    document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    Object.assign(body.style, { position: "fixed", top: `${-scrollY}px`, width: "100%", overflow: "hidden" });
     node.showModal();
     return () => {
-      node.close(); document.body.style.overflow = before;
+      node.close();
+      Object.assign(body.style, bodyStyles);
+      Object.assign(root.style, previous);
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
       if (origin instanceof HTMLElement) origin.focus({ preventScroll: true });
     };
   }, []);

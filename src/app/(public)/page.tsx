@@ -550,7 +550,10 @@ export default function LandingPage() {
             <span style={{ fontSize: "14px", fontWeight: 600, fontFamily: "var(--font-display)", color: "var(--color-ink)" }}>
               Insight Academy
             </span>
-            <nav aria-label="Legal links" style={{ display: "flex", gap: "18px" }}>
+            <nav aria-label="Footer links" style={{ display: "flex", flexWrap: "wrap", gap: "18px", alignItems: "center" }}>
+              <Link href="/resources" style={{ textDecoration: "none", fontSize: "13.5px", color: "var(--color-ink-2)" }}>
+                Resources
+              </Link>
               <Link href="/privacy" style={{ textDecoration: "none", fontSize: "13.5px", color: "var(--color-ink-2)" }}>
                 Privacy
               </Link>

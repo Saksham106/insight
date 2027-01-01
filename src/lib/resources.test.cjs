@@ -93,3 +93,36 @@ test('the reader keeps separate page positions when switching between papers and
   assert.deepEqual(lib.openReaderKeys(['a','b'], 'c'), ['b','c']);
   assert.match(reader, /hidden=\{!active\}/);
 });
+test('public footers link to the same resource library', () => {
+  for (const file of ['app/(public)/page.tsx', 'components/legal/legal-page.tsx']) {
+    const footer = fs.readFileSync(path.join(__dirname, '..', file),'utf8').split('<footer').pop();
+    assert.equal(footer.match(/href="\/resources"/g)?.length, 1);
+  }
+});
+test('continuous page tracking follows scroll and only renders visible sheets plus neighbors', () => {
+  // Mixed portrait and landscape page offsets, with a narrow inter-page gap.
+  const offsets = [0, 1012, 1524, 2536, 3048, 4060];
+  const windowAt = (top,height) => lib.readerWindow?.(offsets, top, height);
+  assert.deepEqual(windowAt(0,600), {page:1,first:1,last:2});
+  assert.deepEqual(windowAt(950,600), {page:2,first:1,last:4});
+  assert.deepEqual(windowAt(1524,600), {page:3,first:2,last:4});
+  assert.deepEqual(windowAt(4060,600), {page:6,first:5,last:6});
+  assert.deepEqual(lib.readerWindow([0],0,600), {page:1,first:1,last:1});
+  const deck = Array.from({length:306},(_,i)=>i*200);
+  assert.deepEqual(lib.readerWindow(deck, 10000, 800), {page:51,first:50,last:55});
+  assert.deepEqual(lib.readerWindow(deck, 0, 800), {page:1,first:1,last:5});
+});
+test('the PDF scroll surface reserves every page and locks the background, including the root scroller', () => {
+  const source = fs.readFileSync(path.join(__dirname,'../app/resources/resource-reader.tsx'),'utf8');
+  assert.match(source, /readerWindow\(/);
+  assert.match(source, /document\.documentElement/);
+  assert.doesNotMatch(source, /viewport\.current\?\.scrollTo\(0, 0\)/);
+  const ratios = require('./page-ratios.json');
+  const catalog = require('./teaching-library.json');
+  const docs = [...catalog.economics, ...catalog.maths].filter(row=>row.format !== 'XLSX');
+  assert.deepEqual(Object.keys(ratios).sort(),docs.map(row=>row.key).sort());
+  for (const doc of docs) {
+    assert.equal(ratios[doc.key].reduce((total,[count])=>total+count,0),doc.pages);
+    assert.ok(ratios[doc.key].every(([count,ratio])=>Number.isInteger(count) && count>0 && ratio>0));
+  }
+});
