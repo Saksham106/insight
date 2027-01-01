@@ -24,8 +24,6 @@ export function LibraryBrowser() {
     window.addEventListener("popstate", sync);
     fetch("/api/resources", { cache: "no-store", signal: controller.signal })
       .then(async response => {
-        if (response.status === 401) return location.replace("/login?next=/resources");
-        if (response.status === 404) return setError("No resources are assigned to this account.");
         if (!response.ok) throw new Error();
         setLibrary(await response.json());
       })

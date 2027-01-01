@@ -20,13 +20,19 @@ test('only active staff can resolve their own library, never another profile’s
     assert.equal(lib.libraryPath(profile), null);
   }
 });
-test('only the owner’s listed PDFs can be signed; blocks paths and external links', () => {
+test('anonymous requests resolve only listed papers in the fixed public edition', () => {
   const papers = [{key:'2025-questions'}];
-  assert.equal(lib.paperPath?.(teacher, papers, '2025-questions'), 'one/2025-questions.pdf');
-  for (const key of ['2024-questions', '../two', 'one/file', 'https://example.org', 'index.json']) {
-    assert.equal(lib.paperPath(teacher, [...papers,{key: key === '2024-questions' ? 'other' : key}], key), null);
+  assert.equal(lib.paperPath(papers, '2025-questions'), 'published/ib-v1/2025-questions.pdf');
+  assert.equal(lib.paperPath(papers, '2024-questions'), null);
+  for (const key of ['../two', 'one/file', 'https://example.org', 'index.json', '2025-questions/../secret']) {
+    assert.equal(lib.paperPath([...papers,{key}], key), null);
   }
-  assert.equal(lib.paperPath(null, papers, '2025-questions'), null);
+});
+test('the resource page, browser and API work without a session or account lookup', () => {
+  for (const file of ['resources/page.tsx','resources/library-browser.tsx','api/resources/route.ts']) {
+    const source = fs.readFileSync(path.join(__dirname,'../app',file),'utf8');
+    assert.doesNotMatch(source, /getUserProfile|libraryPath|\/login|profile\.role|assigned to this account/);
+  }
 });
 test('filter across the subject, retain pairs and cross-listed unit tests without duplicates', () => {
   const lessons = [
@@ -45,7 +51,7 @@ test('login return is a fixed local destination and never an external URL', () =
     assert.equal(lib.afterLogin('/admin', query), '/admin');
   }
 });
-test('private library bypasses offline cache, both overviews offer the guarded link', () => {
+test('library bypasses offline cache, both overviews offer the guarded link', () => {
   const source = name => fs.readFileSync(path.join(__dirname, '../..', name), 'utf8');
   assert.ok(source('public/sw.js').split('if (request.mode === "navigate")')[0].includes('"/resources"'));
   for (const role of ['admin','teacher']) assert.match(source(`src/app/(dashboard)/${role}/page.tsx`), /<ResourceLink/);

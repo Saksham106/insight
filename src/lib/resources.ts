@@ -11,9 +11,12 @@ export type Paper = { key: string; year: number; label: string; pages: number };
 export type Lesson = { section: string; title: string; label: string; format: string; id: string; also?: string };
 export type Library = { economics: Lesson[]; maths: Paper[] };
 
-export function paperPath(user: Staff | null, papers: Paper[], key: string) {
-  if (!user || !libraryPath(user) || !/^\d{4}-(questions|solutions|papers)$/.test(key)) return null;
-  return papers.some(p => p.key === key) ? `${user.id}/${key}.pdf` : null;
+// Never derive public object names from an account or a request-supplied path.
+export const edition = "published/ib-v1";
+
+export function paperPath(papers: Paper[], key: string) {
+  if (!/^\d{4}-(questions|solutions|papers)$/.test(key)) return null;
+  return papers.some(p => p.key === key) ? `${edition}/${key}.pdf` : null;
 }
 export const sections = {
   all: "All Economics",
