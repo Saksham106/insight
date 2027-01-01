@@ -1,0 +1,731 @@
+{
+  "economics": [
+    {
+      "section": "3",
+      "title": "3.5 Monetary policy",
+      "label": "Student",
+      "format": "PPTX",
+      "key": "econ-c7cabb2df19c",
+      "pages": 85,
+      "bytes": 4603844
+    },
+    {
+      "section": "4",
+      "title": "4.9 Barriers to economic growth & development",
+      "label": "Slides",
+      "format": "PPTX",
+      "key": "econ-0b38d50289f8",
+      "pages": 67,
+      "bytes": 3255066
+    },
+    {
+      "section": "exams",
+      "title": "2026 mock · Paper 1",
+      "label": "Mark scheme",
+      "format": "DOCX",
+      "key": "econ-6c71bbaf7316",
+      "pages": 5,
+      "bytes": 161407
+    },
+    {
+      "section": "exams",
+      "title": "2026 mock · Paper 2",
+      "label": "Q1 Kenya · Mark scheme",
+      "format": "DOCX",
+      "key": "econ-4318be11cff0",
+      "pages": 12,
+      "bytes": 1094194
+    },
+    {
+      "section": "exams",
+      "title": "2026 mock · Paper 2",
+      "label": "Q2 Malaysia · Mark scheme",
+      "format": "DOCX",
+      "key": "econ-df95fdd1f33a",
+      "pages": 11,
+      "bytes": 783756
+    },
+    {
+      "section": "exams",
+      "title": "May 2025 · Year 12 end-of-year · Paper 1",
+      "label": "Questions",
+      "format": "PDF",
+      "key": "econ-1eabe4b75218",
+      "pages": 1,
+      "bytes": 54036
+    },
+    {
+      "section": "exams",
+      "title": "May 2025 · Year 12 end-of-year · Paper 3",
+      "label": "Questions",
+      "format": "PDF",
+      "key": "econ-e1cbb376adff",
+      "pages": 8,
+      "bytes": 190133
+    },
+    {
+      "section": "exams",
+      "title": "May 2025 · Year 12 end-of-year · Paper 3",
+      "label": "Mark scheme",
+      "format": "DOCX",
+      "key": "econ-baa12567d34b",
+      "pages": 16,
+      "bytes": 424350
+    },
+    {
+      "section": "exams",
+      "title": "January 2025 mock",
+      "label": "Paper 1 · Mark scheme",
+      "format": "DOCX",
+      "key": "econ-84ec3a87d4bb",
+      "pages": 5,
+      "bytes": 147035
+    },
+    {
+      "section": "exams",
+      "title": "January 2025 mock",
+      "label": "Paper 2 · Mark scheme",
+      "format": "DOCX",
+      "key": "econ-7ee86d94d56d",
+      "pages": 26,
+      "bytes": 1325959
+    },
+    {
+      "section": "exams",
+      "title": "2024 end-of-year",
+      "label": "Paper 1 · Questions",
+      "format": "DOCX",
+      "key": "econ-d19de54917f2",
+      "pages": 2,
+      "bytes": 109268
+    },
+    {
+      "section": "exams",
+      "title": "2024 end-of-year",
+      "label": "Paper 3 · Questions",
+      "format": "DOCX",
+      "key": "econ-bab5a24e197a",
+      "pages": 6,
+      "bytes": 207898
+    },
+    {
+      "section": "revision",
+      "title": "Units 1–3 · Real-world examples & diagrams",
+      "label": "Revision sheet",
+      "format": "DOCX",
+      "key": "econ-88d88a1d93ee",
+      "pages": 3,
+      "bytes": 61584
+    },
+    {
+      "section": "revision",
+      "title": "IB Economics · One-stop shop",
+      "label": "Workbook",
+      "format": "XLSX",
+      "key": "econ-439ad502d06b",
+      "pages": 12,
+      "bytes": 34916
+    },
+    {
+      "section": "revision",
+      "title": "Paper 3 · Sample E",
+      "label": "Examiner comments",
+      "format": "DOCX",
+      "key": "econ-d366e3365bd7",
+      "pages": 1,
+      "bytes": 101965
+    },
+    {
+      "section": "ia",
+      "title": "The global economy · Article selection",
+      "label": "Student checklist",
+      "format": "DOCX",
+      "also": "4",
+      "key": "econ-228a71dee78d",
+      "pages": 3,
+      "bytes": 146726
+    },
+    {
+      "section": "1",
+      "title": "1.1 What is economics?",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-a55b5f5d4af7",
+      "pages": 85,
+      "bytes": 6943595
+    },
+    {
+      "section": "1",
+      "title": "1.1 What is economics?",
+      "label": "Student",
+      "format": "PDF",
+      "key": "econ-283a0d567606",
+      "pages": 55,
+      "bytes": 5349129
+    },
+    {
+      "section": "1",
+      "title": "1.2 How do economists approach the world?",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-bd66eed68716",
+      "pages": 49,
+      "bytes": 1481589
+    },
+    {
+      "section": "1",
+      "title": "1.2 How do economists approach the world?",
+      "label": "Student",
+      "format": "PDF",
+      "key": "econ-3562399adc84",
+      "pages": 37,
+      "bytes": 769627
+    },
+    {
+      "section": "2",
+      "title": "2.7 Government intervention",
+      "label": "Teacher · Part 1",
+      "format": "PDF",
+      "key": "econ-4c74d7ab1741",
+      "pages": 133,
+      "bytes": 7011179
+    },
+    {
+      "section": "2",
+      "title": "2.7 Government intervention",
+      "label": "Teacher · Part 2",
+      "format": "PDF",
+      "key": "econ-5dfe3f9f4fe1",
+      "pages": 133,
+      "bytes": 8084842
+    },
+    {
+      "section": "2",
+      "title": "2.7 Government intervention",
+      "label": "Extra diagram",
+      "format": "PDF",
+      "key": "econ-26efba8881aa",
+      "pages": 4,
+      "bytes": 625921
+    },
+    {
+      "section": "2",
+      "title": "2.11.1 Perfect competition",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-4bf9f755da67",
+      "pages": 91,
+      "bytes": 2300702
+    },
+    {
+      "section": "2",
+      "title": "2.11.2 Monopolistic competition",
+      "label": "Slides",
+      "format": "PDF",
+      "key": "econ-1e63884bfced",
+      "pages": 45,
+      "bytes": 877767
+    },
+    {
+      "section": "2",
+      "title": "2.11.3 Monopoly",
+      "label": "Slides",
+      "format": "PDF",
+      "key": "econ-43a3b3fa8d05",
+      "pages": 84,
+      "bytes": 3087781
+    },
+    {
+      "section": "2",
+      "title": "2.11.3 Natural monopoly · HL",
+      "label": "LRAC answers",
+      "format": "PDF",
+      "key": "econ-b50f09ad6c44",
+      "pages": 2,
+      "bytes": 55410
+    },
+    {
+      "section": "2",
+      "title": "2.11.3 Natural monopoly · HL",
+      "label": "Maya pyramid answers",
+      "format": "PDF",
+      "key": "econ-f6a1ad789420",
+      "pages": 1,
+      "bytes": 34288
+    },
+    {
+      "section": "2",
+      "title": "2.11.4 Oligopoly",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-c9d39f13deea",
+      "pages": 49,
+      "bytes": 2262693
+    },
+    {
+      "section": "2",
+      "title": "2.11.4 Oligopoly",
+      "label": "Non-price competition essay",
+      "format": "PDF",
+      "key": "econ-84b047841606",
+      "pages": 1,
+      "bytes": 33904
+    },
+    {
+      "section": "2",
+      "title": "2.11.4 Oligopoly & game theory · HL",
+      "label": "45 · Collusive answers",
+      "format": "PDF",
+      "key": "econ-f384377e58d4",
+      "pages": 1,
+      "bytes": 731752
+    },
+    {
+      "section": "2",
+      "title": "2.11.4 Oligopoly & game theory · HL",
+      "label": "46 · Non-collusive answers",
+      "format": "PDF",
+      "key": "econ-14abd4290ef9",
+      "pages": 1,
+      "bytes": 695352
+    },
+    {
+      "section": "2",
+      "title": "2.11.4 Oligopoly & game theory · HL",
+      "label": "47 · Game theory answers",
+      "format": "PDF",
+      "key": "econ-afeb9fd18f0d",
+      "pages": 1,
+      "bytes": 769065
+    },
+    {
+      "section": "2",
+      "title": "2.11.5 Costs & benefits · HL",
+      "label": "Worksheet 49",
+      "format": "PDF",
+      "key": "econ-a8211a475d90",
+      "pages": 1,
+      "bytes": 713752
+    },
+    {
+      "section": "2",
+      "title": "2.12 Why markets fail to achieve equity · HL",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-e458d6b76ee5",
+      "pages": 22,
+      "bytes": 1252883
+    },
+    {
+      "section": "3",
+      "title": "3.1.1 Income, output & expenditure",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-4e8994881328",
+      "pages": 46,
+      "bytes": 1609886
+    },
+    {
+      "section": "3",
+      "title": "3.1.2 GDP & GNI",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-784119338ac0",
+      "pages": 69,
+      "bytes": 2721700
+    },
+    {
+      "section": "3",
+      "title": "3.1.3 GDP & GNI per capita",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-2650f6d80b65",
+      "pages": 53,
+      "bytes": 2147854
+    },
+    {
+      "section": "3",
+      "title": "3.1.4 The business cycle",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-374a729d3c31",
+      "pages": 29,
+      "bytes": 1082033
+    },
+    {
+      "section": "3",
+      "title": "3.2.1 Aggregate demand",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-4f784ed2158e",
+      "pages": 57,
+      "bytes": 1665996
+    },
+    {
+      "section": "3",
+      "title": "3.2.2 Determinants of aggregate demand",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-12c7908ec21c",
+      "pages": 47,
+      "bytes": 3716626
+    },
+    {
+      "section": "3",
+      "title": "3.2.3 Short-run aggregate supply (SRAS)",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-be7fe15ceea2",
+      "pages": 29,
+      "bytes": 1895929
+    },
+    {
+      "section": "3",
+      "title": "3.2.4 New classical & Keynesian aggregate supply",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-40f500e87b6c",
+      "pages": 23,
+      "bytes": 1194362
+    },
+    {
+      "section": "3",
+      "title": "3.2.5 LRAS & macroeconomic equilibrium",
+      "label": "Student",
+      "format": "PDF",
+      "key": "econ-8f5a7f92f947",
+      "pages": 50,
+      "bytes": 1312595
+    },
+    {
+      "section": "3",
+      "title": "3.3.3 Inflation, deflation & disinflation",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-b7d14c842066",
+      "pages": 156,
+      "bytes": 8792541
+    },
+    {
+      "section": "3",
+      "title": "3.3.4 Conflicting macroeconomic objectives",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-31d7466379ac",
+      "pages": 25,
+      "bytes": 1562238
+    },
+    {
+      "section": "3",
+      "title": "3.3.5 The Phillips curve · HL",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-1d9b59374c34",
+      "pages": 35,
+      "bytes": 1850577
+    },
+    {
+      "section": "3",
+      "title": "3.6 Fiscal policy",
+      "label": "Teacher",
+      "format": "PDF",
+      "key": "econ-f2335c7283ee",
+      "pages": 103,
+      "bytes": 9317525
+    },
+    {
+      "section": "3",
+      "title": "3.7 Supply-side policies",
+      "label": "Slides",
+      "format": "PDF",
+      "key": "econ-5a94990add23",
+      "pages": 55,
+      "bytes": 4071774
+    },
+    {
+      "section": "exams",
+      "title": "May 2025 · Year 12 end-of-year · Paper 1",
+      "label": "Mark scheme",
+      "format": "PDF",
+      "key": "econ-20e42b250ddc",
+      "pages": 16,
+      "bytes": 836792
+    },
+    {
+      "section": "exams",
+      "title": "Unit 1 · Test C · HL/SL",
+      "label": "Teacher",
+      "format": "PDF",
+      "also": "1",
+      "key": "econ-cec5ffee3270",
+      "pages": 4,
+      "bytes": 475860
+    },
+    {
+      "section": "exams",
+      "title": "Unit 2 · Market failure · Test B · HL/SL",
+      "label": "Teacher",
+      "format": "PDF",
+      "also": "2",
+      "key": "econ-960b889b4106",
+      "pages": 4,
+      "bytes": 532603
+    },
+    {
+      "section": "exams",
+      "title": "Unit 3 · AD, AS & economic growth · Test A · HL/SL",
+      "label": "Teacher",
+      "format": "PDF",
+      "also": "3",
+      "key": "econ-f36b83b6bb26",
+      "pages": 6,
+      "bytes": 1490412
+    },
+    {
+      "section": "exams",
+      "title": "Unit 3 · End-of-unit test A · SL",
+      "label": "Homework",
+      "format": "PDF",
+      "also": "3",
+      "key": "econ-fed7aeff462b",
+      "pages": 2,
+      "bytes": 114868
+    },
+    {
+      "section": "revision",
+      "title": "Paper 3 · Sample E",
+      "label": "Sample response",
+      "format": "PDF",
+      "key": "econ-f76c10b9deb1",
+      "pages": 13,
+      "bytes": 1004161
+    },
+    {
+      "section": "revision",
+      "title": "Paper 3 · HL specimen",
+      "label": "Mark scheme",
+      "format": "PDF",
+      "key": "econ-0577b24735c7",
+      "pages": 16,
+      "bytes": 407324
+    },
+    {
+      "section": "ia",
+      "title": "Internal assessment",
+      "label": "Grading template",
+      "format": "PDF",
+      "key": "econ-b204b52bbd61",
+      "pages": 2,
+      "bytes": 92124
+    }
+  ],
+  "maths": [
+    {
+      "key": "2025-questions",
+      "label": "Questions & mark schemes",
+      "year": 2025,
+      "format": "PDF",
+      "title": "2025 · Maths SL",
+      "pages": 306,
+      "bytes": 31493289
+    },
+    {
+      "key": "2025-solutions",
+      "label": "Worked solutions",
+      "year": 2025,
+      "format": "PDF",
+      "title": "2025 · Maths SL",
+      "pages": 156,
+      "bytes": 10633056
+    },
+    {
+      "key": "2024-questions",
+      "label": "Questions & mark schemes",
+      "year": 2024,
+      "format": "PDF",
+      "title": "2024 · Maths SL",
+      "pages": 259,
+      "bytes": 25290986
+    },
+    {
+      "key": "2024-solutions",
+      "label": "Worked solutions",
+      "year": 2024,
+      "format": "PDF",
+      "title": "2024 · Maths SL",
+      "pages": 131,
+      "bytes": 8870435
+    },
+    {
+      "key": "2023-questions",
+      "label": "Questions & mark schemes",
+      "year": 2023,
+      "format": "PDF",
+      "title": "2023 · Maths SL",
+      "pages": 253,
+      "bytes": 30562494
+    },
+    {
+      "key": "2023-solutions",
+      "label": "Worked solutions",
+      "year": 2023,
+      "format": "PDF",
+      "title": "2023 · Maths SL",
+      "pages": 128,
+      "bytes": 9061746
+    },
+    {
+      "key": "2022-questions",
+      "label": "Questions & mark schemes",
+      "year": 2022,
+      "format": "PDF",
+      "title": "2022 · Maths SL",
+      "pages": 180,
+      "bytes": 23488638
+    },
+    {
+      "key": "2022-solutions",
+      "label": "Worked solutions",
+      "year": 2022,
+      "format": "PDF",
+      "title": "2022 · Maths SL",
+      "pages": 89,
+      "bytes": 6264249
+    },
+    {
+      "key": "2021-questions",
+      "label": "Questions & mark schemes",
+      "year": 2021,
+      "format": "PDF",
+      "title": "2021 · Maths SL",
+      "pages": 160,
+      "bytes": 24345082
+    },
+    {
+      "key": "2021-solutions",
+      "label": "Worked solutions",
+      "year": 2021,
+      "format": "PDF",
+      "title": "2021 · Maths SL",
+      "pages": 94,
+      "bytes": 7113535
+    },
+    {
+      "key": "2020-questions",
+      "label": "Questions & mark schemes",
+      "year": 2020,
+      "format": "PDF",
+      "title": "2020 · Maths SL",
+      "pages": 57,
+      "bytes": 6503149
+    },
+    {
+      "key": "2020-solutions",
+      "label": "Worked solutions",
+      "year": 2020,
+      "format": "PDF",
+      "title": "2020 · Maths SL",
+      "pages": 39,
+      "bytes": 3809970
+    },
+    {
+      "key": "2019-questions",
+      "label": "Questions & mark schemes",
+      "year": 2019,
+      "format": "PDF",
+      "title": "2019 · Maths SL",
+      "pages": 152,
+      "bytes": 17197909
+    },
+    {
+      "key": "2019-solutions",
+      "label": "Worked solutions",
+      "year": 2019,
+      "format": "PDF",
+      "title": "2019 · Maths SL",
+      "pages": 96,
+      "bytes": 9476099
+    },
+    {
+      "key": "2018-questions",
+      "label": "Questions & mark schemes",
+      "year": 2018,
+      "format": "PDF",
+      "title": "2018 · Maths SL",
+      "pages": 153,
+      "bytes": 16248218
+    },
+    {
+      "key": "2018-solutions",
+      "label": "Worked solutions",
+      "year": 2018,
+      "format": "PDF",
+      "title": "2018 · Maths SL",
+      "pages": 96,
+      "bytes": 9146489
+    },
+    {
+      "key": "2017-questions",
+      "label": "Questions & mark schemes",
+      "year": 2017,
+      "format": "PDF",
+      "title": "2017 · Maths SL",
+      "pages": 166,
+      "bytes": 17136363
+    },
+    {
+      "key": "2017-solutions",
+      "label": "Worked solutions",
+      "year": 2017,
+      "format": "PDF",
+      "title": "2017 · Maths SL",
+      "pages": 99,
+      "bytes": 9039623
+    },
+    {
+      "key": "2016-questions",
+      "label": "Questions & mark schemes",
+      "year": 2016,
+      "format": "PDF",
+      "title": "2016 · Maths SL",
+      "pages": 142,
+      "bytes": 23079252
+    },
+    {
+      "key": "2016-solutions",
+      "label": "Worked solutions",
+      "year": 2016,
+      "format": "PDF",
+      "title": "2016 · Maths SL",
+      "pages": 99,
+      "bytes": 8532974
+    },
+    {
+      "key": "2015-questions",
+      "label": "Questions & mark schemes",
+      "year": 2015,
+      "format": "PDF",
+      "title": "2015 · Maths SL",
+      "pages": 146,
+      "bytes": 15005052
+    },
+    {
+      "key": "2015-solutions",
+      "label": "Worked solutions",
+      "year": 2015,
+      "format": "PDF",
+      "title": "2015 · Maths SL",
+      "pages": 99,
+      "bytes": 9029045
+    },
+    {
+      "key": "2014-papers",
+      "label": "Past papers",
+      "year": 2014,
+      "format": "PDF",
+      "title": "2014 · Maths SL",
+      "pages": 52,
+      "bytes": 2290568
+    }
+  ]
+}

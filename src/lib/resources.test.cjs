@@ -20,13 +20,19 @@ test('only active staff can resolve their own library, never another profile’s
     assert.equal(lib.libraryPath(profile), null);
   }
 });
-test('only the owner’s listed PDFs can be signed; blocks paths and external links', () => {
+test('anonymous requests resolve only listed papers in the fixed public edition', () => {
   const papers = [{key:'2025-questions'}];
-  assert.equal(lib.paperPath?.(teacher, papers, '2025-questions'), 'one/2025-questions.pdf');
-  for (const key of ['2024-questions', '../two', 'one/file', 'https://example.org', 'index.json']) {
-    assert.equal(lib.paperPath(teacher, [...papers,{key: key === '2024-questions' ? 'other' : key}], key), null);
+  assert.equal(lib.readerFile(papers, '2025-questions', false)?.path, 'published/ib-v1/2025-questions.pdf');
+  assert.equal(lib.readerFile(papers, '2024-questions', false), null);
+  for (const key of ['../two', 'one/file', 'https://example.org', 'index.json', '2025-questions/../secret']) {
+    assert.equal(lib.readerFile([...papers,{key}], key, false), null);
   }
-  assert.equal(lib.paperPath(null, papers, '2025-questions'), null);
+});
+test('the resource page, browser and API work without a session or account lookup', () => {
+  for (const file of ['resources/page.tsx','resources/library-browser.tsx','api/resources/route.ts']) {
+    const source = fs.readFileSync(path.join(__dirname,'../app',file),'utf8');
+    assert.doesNotMatch(source, /getUserProfile|libraryPath|\/login|profile\.role|assigned to this account/);
+  }
 });
 test('filter across the subject, retain pairs and cross-listed unit tests without duplicates', () => {
   const lessons = [
@@ -45,9 +51,45 @@ test('login return is a fixed local destination and never an external URL', () =
     assert.equal(lib.afterLogin('/admin', query), '/admin');
   }
 });
-test('private library bypasses offline cache, both overviews offer the guarded link', () => {
+test('library bypasses offline cache, both overviews offer the guarded link', () => {
   const source = name => fs.readFileSync(path.join(__dirname, '../..', name), 'utf8');
   assert.ok(source('public/sw.js').split('if (request.mode === "navigate")')[0].includes('"/resources"'));
   for (const role of ['admin','teacher']) assert.match(source(`src/app/(dashboard)/${role}/page.tsx`), /<ResourceLink/);
   assert.match(source('src/app/(public)/login/page.tsx'), /router.replace\(afterLogin/);
+});
+test('the library opens every file in place, without Drive, tabs or index round-trips', () => {
+  const ui = fs.readFileSync(path.join(__dirname,'../app/resources/library-browser.tsx'),'utf8');
+  assert.equal(/drive\.google|target="_blank"|fetch\("\/api\/resources"/.test(ui), false);
+  assert.match(ui, /<ResourceReader/);
+});
+test('the reader only serves catalogued files and preserves the editable original', () => {
+  const doc = {key:'econ-abcdef123456', format:'DOCX'};
+  const book = {key:'econ-abcdef123457', format:'XLSX'};
+  const items = [doc,book];
+  assert.deepEqual(lib.readerFile?.(items,doc.key,false), {bucket:lib.bucket,path:'published/ib-v1/econ-abcdef123456.pdf'});
+  assert.equal(lib.readerFile(items,book.key,false).path,'published/ib-v1/econ-abcdef123457.json');
+  assert.equal(lib.readerFile(items,doc.key,true).path,'published/ib-v1/econ-abcdef123456.docx');
+  for (const key of ['../index','unknown','econ-abcdef123458','econ-abcdef123456.zip']) assert.equal(lib.readerFile(items,key,false),null);
+});
+test('every published file has a local preview, scoped download and no Drive identifier', () => {
+  const library = require('./teaching-library.json');
+  const items = [...library.economics, ...library.maths];
+  const covers = fs.readdirSync(path.join(__dirname,'../../public/reader-covers')).filter(f=>f.endsWith('.webp')).sort();
+  assert.equal(items.length, new Set(items.map(i => i.key)).size);
+  assert.equal(library.maths.length, 23);
+  assert.equal(library.economics.length, 57);
+  assert.deepEqual(covers, items.filter(i=>i.format !== 'XLSX').map(i=>`${i.key}.webp`).sort());
+  for (const item of items) {
+    assert.ok(!item.id && item.pages > 0 && item.bytes > 0 && item.title && item.label);
+    assert.ok(lib.readerFile(items, item.key, false));
+    const file = lib.readerFile(items, item.key, true);
+    assert.ok(file.path.endsWith(`.${item.format.toLowerCase()}`));
+  }
+});
+test('the reader keeps separate page positions when switching between papers and solutions', () => {
+  const reader = fs.readFileSync(path.join(__dirname,'../app/resources/resource-reader.tsx'),'utf8');
+  assert.deepEqual(lib.openReaderKeys?.(['questions'], 'solutions'), ['questions','solutions']);
+  assert.deepEqual(lib.openReaderKeys(['questions','solutions'], 'questions'), ['solutions','questions']);
+  assert.deepEqual(lib.openReaderKeys(['a','b'], 'c'), ['b','c']);
+  assert.match(reader, /hidden=\{!active\}/);
 });
