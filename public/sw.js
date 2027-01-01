@@ -42,6 +42,7 @@ self.addEventListener("fetch", (event) => {
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
     url.pathname.startsWith("/api/") ||
+    url.pathname === "/resources" ||
     url.pathname.startsWith("/statement/") ||
     url.hostname.includes("supabase")
   ) {

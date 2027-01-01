@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { JoinInterestModal } from "@/components/landing/join-interest-modal";
+import { afterLogin } from "@/lib/resources";
 import { createClient } from "@/lib/supabase/client";
 
 const roleRedirects: Record<string, string> = {
@@ -121,7 +122,7 @@ export default function LoginPage() {
       } | null;
 
       if (session?.authenticated && session.role && roleRedirects[session.role]) {
-        router.replace(roleRedirects[session.role]);
+        router.replace(afterLogin(roleRedirects[session.role], window.location.search));
       }
     };
 
@@ -179,7 +180,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.replace(roleRedirects[role]);
+    router.replace(afterLogin(roleRedirects[role], window.location.search));
   };
 
   return (
