@@ -10,14 +10,14 @@ export function libraryPath(user: Staff | null) {
 export type Resource = { key: string; title: string; label: string; format: string; pages: number; bytes: number };
 export type Paper = Resource & { year: number };
 export type Lesson = Resource & { section: string; also?: string };
-export type Library = { economics: Lesson[]; maths: Paper[] };
+export type Library = { economics: Lesson[]; maths: Paper[]; aa: Lesson[] };
 
 // Only paths in this publication are addressable, never an account or an arbitrary object.
 const edition = "published/ib-v1";
 export function readerFile(items: Pick<Resource, "key" | "format">[], key: string, original: boolean) {
   const item = items.find(candidate => candidate.key === key);
   if (!item) return null;
-  if (/^\d{4}-(questions|solutions|papers)$/.test(key)) {
+  if (/^(?:\d{4}-(questions|solutions|papers)|aa-[a-f0-9]{12})$/.test(key)) {
     return { bucket, path: `${edition}/${key}.pdf` };
   }
   if (!/^econ-[a-f0-9]{12}$/.test(key)) return null;
@@ -64,14 +64,42 @@ export const sections = {
   revision: "Revision & exam technique",
   ia: "Internal assessment (IA)",
 };
-export type Section = keyof typeof sections;
+export const mathSections = {
+  all: "All Year 13 Maths",
+  "14": "Unit 14 · Trigonometric functions",
+  "15": "Unit 15 · Trig equations and identities",
+  "16": "Unit 16 · Probability",
+  "17": "Unit 17 · Discrete random variables",
+  "18": "Unit 18 · Normal distribution",
+  "19": "Unit 19 · Reasoning and proof",
+  "20": "Unit 20 · Rules of differentiation",
+  "21": "Unit 21 · Properties of curves",
+  "22": "Unit 22 · Applications of differentiation",
+  "23": "Unit 23 · Techniques of integration",
+  "24": "Unit 24 · Definite integrals",
+  "25": "Unit 25 · Kinematics",
+  revision: "Revision sets and solutions",
+  guide: "Notation guide",
+};
+export type Section = keyof typeof sections | keyof typeof mathSections;
+export const mathOrder: Section[] = ["all", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "revision", "guide"];
 export const order: Section[] = ["all", "1", "2", "3", "4", "exams", "revision", "ia"];
 
-export function selectLessons(items: Lesson[], section: Section, query: string) {
+export type Subject = "economics" | "maths" | "aa";
+
+export function libraryScope(params: URLSearchParams): {subject: Subject; section: Section} {
+  const value = params.get("subject");
+  if (value === "maths") return { subject: "maths", section: "all" };
+  const subject = value === "aa" ? "aa" : "economics";
+  const units = subject === "aa" ? mathOrder : order;
+  return { subject, section: units.find(s => s === params.get("unit")) ?? "all" };
+}
+
+export function selectLessons(items: Lesson[], section: Section, query: string, labels: Record<string, string> = sections) {
   const terms = query.trim().toLowerCase().split(/\s+/);
   return items.filter(item => {
     if (section !== "all" && item.section !== section && item.also !== section) return false;
-    const text = [sections[item.section as Section], item.title, item.label, item.format].join(" ").toLowerCase();
+    const text = [labels[item.section], item.title, item.label, item.format].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
 }

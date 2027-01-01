@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const unavailable = (status: number) => new Response("Resource unavailable", { status, headers });
-const items = [...library.economics, ...library.maths];
+const items = [...library.economics, ...library.maths, ...library.aa];
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;

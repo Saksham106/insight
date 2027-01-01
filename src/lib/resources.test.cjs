@@ -73,11 +73,12 @@ test('the reader only serves catalogued files and preserves the editable origina
 });
 test('every published file has a local preview, scoped download and no Drive identifier', () => {
   const library = require('./teaching-library.json');
-  const items = [...library.economics, ...library.maths];
+  const items = [...library.economics, ...library.maths, ...(library.aa ?? [])];
   const covers = fs.readdirSync(path.join(__dirname,'../../public/reader-covers')).filter(f=>f.endsWith('.webp')).sort();
   assert.equal(items.length, new Set(items.map(i => i.key)).size);
   assert.equal(library.maths.length, 23);
   assert.equal(library.economics.length, 57);
+  assert.equal(library.aa?.length, 164);
   assert.deepEqual(covers, items.filter(i=>i.format !== 'XLSX').map(i=>`${i.key}.webp`).sort());
   for (const item of items) {
     assert.ok(!item.id && item.pages > 0 && item.bytes > 0 && item.title && item.label);
@@ -119,10 +120,36 @@ test('the PDF scroll surface reserves every page and locks the background, inclu
   assert.doesNotMatch(source, /viewport\.current\?\.scrollTo\(0, 0\)/);
   const ratios = require('./page-ratios.json');
   const catalog = require('./teaching-library.json');
-  const docs = [...catalog.economics, ...catalog.maths].filter(row=>row.format !== 'XLSX');
+  const docs = [...catalog.economics, ...catalog.maths, ...(catalog.aa ?? [])].filter(row=>row.format !== 'XLSX');
   assert.deepEqual(Object.keys(ratios).sort(),docs.map(row=>row.key).sort());
   for (const doc of docs) {
     assert.equal(ratios[doc.key].reduce((total,[count])=>total+count,0),doc.pages);
     assert.ok(ratios[doc.key].every(([count,ratio])=>Number.isInteger(count) && count>0 && ratio>0));
   }
+});
+test('Year 13 Maths: source unit order, paired revision papers and scoped search', () => {
+  const {aa} = require('./teaching-library.json');
+  assert.equal(aa?.length,164);
+  assert.deepEqual(lib.mathOrder, ['all','14','15','16','17','18','19','20','21','22','23','24','25','revision','guide']);
+  const bySection = lib.mathOrder.slice(1).map(section=>lib.selectLessons(aa, section, '',lib.mathSections));
+  assert.deepEqual(bySection.map(rows=>rows.length), [11,5,15,16,15,11,9,14,8,6,9,11,33,1]);
+  assert.deepEqual(new Set(bySection.flat().map(i=>i.key)),new Set(aa.map(i=>i.key)));
+  assert.equal(lib.selectLessons(aa,'all','kinematics',lib.mathSections).length,11);
+  for (const set of ['02','03','04','05','06','08','09','10']) {
+    for (const paper of [1,2]) {
+      const rows=aa.filter(r=>r.title.startsWith(`Set ${set} · Paper ${paper} ·`));
+      assert.deepEqual(rows.map(r=>r.label),['Questions','Mark scheme']);
+    }
+  }
+  for (const q of aa.filter(r=>r.label==='Questions')) {
+    assert.ok(aa.some(r=>r.title===q.title && r.section===q.section && /answer|mark scheme/i.test(r.label)),q.title);
+  }
+  assert.equal(lib.readerFile(aa,'aa-aaaaaaaaaaaa',false),null);
+});
+test('Maths AA SL classroom links keep their unit separate from the older paper and Economics URLs', () => {
+  assert.deepEqual(lib.libraryScope?.(new URLSearchParams('subject=aa&unit=25')), {subject:'aa',section:'25'});
+  assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=maths&unit=25')), {subject:'maths',section:'all'});
+  assert.deepEqual(lib.libraryScope(new URLSearchParams('unit=revision')), {subject:'economics',section:'revision'});
+  assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=aa&unit=revision')), {subject:'aa',section:'revision'});
+  assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=aa&unit=1')), {subject:'aa',section:'all'});
 });
