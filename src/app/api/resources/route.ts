@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const unavailable = (status: number) => new Response("Resource unavailable", { status, headers });
-const items = [...library.economics, ...library.maths, ...library.aa];
+const items = [...library.economics, ...library.maths, ...library.aa, ...library.trig];
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const file = readerFile(items, key, download);
   if (!file) return unavailable(404);
   const item = items.find(row => row.key === key)!;
-  const name = `${item.title} - ${item.label}`.replace(/[^a-z0-9 .-]/gi, " ").replace(/ +/g, " ");
+  const name = ("number" in item ? item.label : `${item.title} - ${item.label}`).replace(/[^a-z0-9 .-]/gi, " ").replace(/ +/g, " ");
   const storage = createAdminClient().storage.from(file.bucket);
   const { data, error } = await storage.createSignedUrl(file.path, 3600,
     download ? { download: `${name}.${item.format.toLowerCase()}` } : undefined);

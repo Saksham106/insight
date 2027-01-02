@@ -12,7 +12,7 @@
 .subjects { display:flex; gap:8px; padding-bottom:16px; border-bottom:1px solid var(--color-rule); margin-bottom:24px; }
 .subjects button { border:1px solid var(--color-rule); background:var(--color-card); justify-content:center; }
 .subjects button[aria-pressed=true] { border-color:var(--color-accent); }
-.collections { display:flex; gap:8px; margin:-10px 0 20px; }
+.collections { display:flex; flex-wrap:wrap; gap:8px; margin:-10px 0 20px; }
 .collections button { justify-content:center; font-size:14px; }
 .collections button[aria-pressed=true] { background:var(--color-paper-3); }
 .workspace { display:grid; grid-template-columns:285px 1fr; align-items:start; gap:40px; }
@@ -35,6 +35,13 @@
 .shell .row button:hover { background:var(--color-accent-soft); }
 .row svg { flex-shrink:0; }
 .shell .reset { text-decoration:underline; padding:0; display:inline-flex; }
+.levels { display:flex; gap:4px; margin-bottom:16px; }
+.levels button { flex:1; justify-content:center; font-size:14px; border:1px solid var(--color-rule); padding-inline:4px; }
+.shell .topic { display:grid; grid-template-columns:2em 1fr auto; gap:12px; width:100%; padding:17px 12px; border-radius:0; border-top:1px solid var(--color-rule); }
+.topic strong { font-size:16px; line-height:1.35; }
+.topic small { display:block; margin-top:4px; font-size:13px; }
+.topic svg, .number { color:var(--color-accent-deep); }
+.number { font-variant-numeric:tabular-nums; align-self:start; font-weight:650; }
 @media(max-width:800px) {
   .shell { padding-inline:16px; }
   .workspace { display:block; }
@@ -43,7 +50,11 @@
   .units { display:none; }
   .subjects { gap:6px; margin-bottom:16px; padding-bottom:12px; }
   .collections { gap:4px; margin:0 0 12px; }
-  .collections button { flex:1 0 auto; padding:6px; font-size:13px; gap:5px; }
+  .collections button { flex:1 1 0; padding:4px; font-size:13px; gap:5px; line-height:1.25; text-align:center; }
+  .collections small { display:none; }
+  .shell .topic { padding:14px 0; gap:6px; grid-template-columns:1.65em 1fr auto; }
+  .workspace aside h2 { margin-bottom:4px; }
+
   .subjects button { font-size:14px; padding:8px; flex:1 0 auto; }
   .shell h2 { font-size:20px; }
   .row { padding:12px; }
