@@ -10,14 +10,17 @@ export function libraryPath(user: Staff | null) {
 export type Resource = { key: string; title: string; label: string; format: string; pages: number; bytes: number };
 export type Paper = Resource & { year: number };
 export type Lesson = Resource & { section: string; also?: string };
-export type Library = { economics: Lesson[]; maths: Paper[]; aa: Lesson[] };
+export type TrigTopic = Resource & {
+  number: number; firstPage: number; questions: number; sl: number; hl: number; summary: string;
+};
+export type Library = { economics: Lesson[]; maths: Paper[]; aa: Lesson[]; trig: TrigTopic[] };
 
 // Only paths in this publication are addressable, never an account or an arbitrary object.
 const edition = "published/ib-v1";
 export function readerFile(items: Pick<Resource, "key" | "format">[], key: string, original: boolean) {
   const item = items.find(candidate => candidate.key === key);
   if (!item) return null;
-  if (/^(?:\d{4}-(questions|solutions|papers)|aa-[a-f0-9]{12})$/.test(key)) {
+  if (/^(?:\d{4}-(questions|solutions|papers)|(?:aa|trig)-[a-f0-9]{12})$/.test(key)) {
     return { bucket, path: `${edition}/${key}.pdf` };
   }
   if (!/^econ-[a-f0-9]{12}$/.test(key)) return null;
@@ -85,11 +88,22 @@ export type Section = keyof typeof sections | keyof typeof mathSections;
 export const mathOrder: Section[] = ["all", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "revision", "guide"];
 export const order: Section[] = ["all", "1", "2", "3", "4", "exams", "revision", "ia"];
 
-export type Subject = "economics" | "maths" | "aa";
+export type Subject = "economics" | "maths" | "aa" | "trig";
+export type Level = "all" | "sl" | "hl";
+
+export function findTrig(items: TrigTopic[], query: string, level: Level) {
+  const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase();
+  const terms = normalize(query.trim()).split(/\s+/);
+  return items.filter(item => {
+    if (level !== "all" && !item[level]) return false;
+    const text = normalize(`${item.number} ${item.title} ${item.summary}`);
+    return terms.every(term => text.includes(term));
+  });
+}
 
 export function libraryScope(params: URLSearchParams): {subject: Subject; section: Section} {
   const value = params.get("subject");
-  if (value === "maths") return { subject: "maths", section: "all" };
+  if (value === "maths" || value === "trig") return { subject: value, section: "all" };
   const subject = value === "aa" ? "aa" : "economics";
   const units = subject === "aa" ? mathOrder : order;
   return { subject, section: units.find(s => s === params.get("unit")) ?? "all" };

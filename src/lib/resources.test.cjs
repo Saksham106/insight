@@ -73,7 +73,7 @@ test('the reader only serves catalogued files and preserves the editable origina
 });
 test('every published file has a local preview, scoped download and no Drive identifier', () => {
   const library = require('./teaching-library.json');
-  const items = [...library.economics, ...library.maths, ...(library.aa ?? [])];
+  const items = [...library.economics, ...library.maths, ...library.aa, ...(library.trig ?? [])];
   const covers = fs.readdirSync(path.join(__dirname,'../../public/reader-covers')).filter(f=>f.endsWith('.webp')).sort();
   assert.equal(items.length, new Set(items.map(i => i.key)).size);
   assert.equal(library.maths.length, 23);
@@ -120,7 +120,7 @@ test('the PDF scroll surface reserves every page and locks the background, inclu
   assert.doesNotMatch(source, /viewport\.current\?\.scrollTo\(0, 0\)/);
   const ratios = require('./page-ratios.json');
   const catalog = require('./teaching-library.json');
-  const docs = [...catalog.economics, ...catalog.maths, ...(catalog.aa ?? [])].filter(row=>row.format !== 'XLSX');
+  const docs = [...catalog.economics, ...catalog.maths, ...catalog.aa, ...(catalog.trig ?? [])].filter(row=>row.format !== 'XLSX');
   assert.deepEqual(Object.keys(ratios).sort(),docs.map(row=>row.key).sort());
   for (const doc of docs) {
     assert.equal(ratios[doc.key].reduce((total,[count])=>total+count,0),doc.pages);
@@ -152,4 +152,52 @@ test('Maths AA SL classroom links keep their unit separate from the older paper 
   assert.deepEqual(lib.libraryScope(new URLSearchParams('unit=revision')), {subject:'economics',section:'revision'});
   assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=aa&unit=revision')), {subject:'aa',section:'revision'});
   assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=aa&unit=1')), {subject:'aa',section:'all'});
+});
+test('Trig has 16 independent PDFs covering the entire collection after its general title page', () => {
+  const {trig} = require('./teaching-library.json');
+  assert.equal(trig?.length, 16);
+  const questions = require('./trig-jumps.json');
+  let next = 2;
+  for (const [i,entry] of trig.entries()) {
+    assert.equal(entry.number,i+1);
+    assert.equal(entry.firstPage,next);
+    next+=entry.pages;
+    const refs=questions[entry.key];
+    assert.equal(refs.length,entry.questions);
+    assert.equal(refs.filter(q=>q.level.includes('SL')).length,entry.sl);
+    assert.equal(refs.filter(q=>q.level.includes('HL')).length,entry.hl);
+    for (const [j,q] of refs.entries()) {
+      assert.equal(q.id,`${i+1}.${j+1}`);
+      assert.ok(q.index>=1 && q.index<q.page && q.page<q.solution && q.solution<(refs[j+1]?.page ?? entry.pages+1));
+      assert.ok(q.top>0 && q.height>0 && q.top+q.height<=100);
+    }
+  }
+  assert.equal(next,1024);
+  assert.equal(Object.values(questions).flat().length,480);
+  assert.equal(lib.readerFile(trig,'trig-abcdef123456',false),null);
+});
+test('Trig opens independently of AA SL; search supports topic keywords and level counts',()=>{
+  assert.deepEqual(lib.libraryScope(new URLSearchParams('subject=trig&unit=25')), {subject:'trig',section:'all'});
+  const {trig} = require('./teaching-library.json');
+  assert.deepEqual(lib.findTrig(trig,'','sl').map(i=>i.number),[1,2,3,4,5,6,7,8,9,11,13,16]);
+  assert.equal(lib.findTrig(trig,'','hl').length,16);
+  assert.deepEqual(lib.findTrig(trig,'de moivre','all').map(i=>i.number),[12]);
+  assert.deepEqual(lib.findTrig(trig,'hopital','all').map(i=>i.number),[14]);
+  assert.equal(lib.findTrig(trig,'nonsense','all').length,0);
+});
+test('Trig is reachable under Maths and links to an individual question and its solution',()=>{
+  const browser = fs.readFileSync(path.join(__dirname,'../app/resources/library-browser.tsx'),'utf8');
+  const reader = fs.readFileSync(path.join(__dirname,'../app/resources/resource-reader.tsx'),'utf8');
+  assert.ok(browser.includes('switchTo("trig")'));
+  assert.match(reader,/aria-label="Jump to question"/);
+  assert.match(reader,/go\(question\.page\)/);
+  assert.match(reader,/current\.solution/);
+});
+test('long chapter names cannot expand the mobile reader header', () => {
+  const css = fs.readFileSync(path.join(__dirname,'../app/resources/reader.module.css'),'utf8');
+  assert.match(css,/\.title \{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+test('compact reader keeps zoom controls together on narrow phones', () => {
+  const css = fs.readFileSync(path.join(__dirname,'../app/resources/reader.module.css'),'utf8');
+  assert.ok(css.includes('.reader .tools button { padding:0;'));
 });

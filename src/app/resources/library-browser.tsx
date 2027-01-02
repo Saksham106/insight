@@ -1,24 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Search } from "lucide-react";
-import { libraryScope, mathOrder, mathSections, order, sections, selectLessons, type Library, type Resource, type Section, type Subject } from "@/lib/resources";
+import { ArrowRight, FileText, Search } from "lucide-react";
+import { findTrig, type Level, libraryScope, mathOrder, mathSections, order, sections, selectLessons, type Library, type Resource, type Section, type Subject } from "@/lib/resources";
 import catalog from "@/lib/teaching-library.json";
 import { ResourceReader, warmReader } from "./resource-reader";
 import styles from "./library.module.css";
 
 const library: Library = catalog;
-const allFiles: Resource[] = [...library.economics, ...library.maths, ...library.aa];
+const allFiles: Resource[] = [...library.economics, ...library.maths, ...library.aa, ...library.trig];
 
 function readView() {
   const params = new URLSearchParams(location.hash.slice(1));
-  return { ...libraryScope(params), file: params.get("file") ?? "", query: (params.get("q") ?? "").slice(0, 90) };
+  const value = params.get("level");
+  const level: Level = value === "sl" || value === "hl" ? value : "all";
+  return { ...libraryScope(params), level, file: params.get("file") ?? "", query: (params.get("q") ?? "").slice(0, 90) };
 }
 
 export function LibraryBrowser() {
-  const [view, setView] = useState<ReturnType<typeof readView>>({ section: "all", subject: "economics", query: "", file: "" });
+  const [view, setView] = useState<ReturnType<typeof readView>>({ section: "all", level: "all", subject: "economics", query: "", file: "" });
   const { section, subject, query, file } = view;
   const active = allFiles.find(item => item.key === file);
+  const trig = subject === "trig";
+  const topics = findTrig(library.trig, query, view.level);
   const classroom = subject === "aa";
   const pastPapers = subject === "maths";
   const materials = classroom ? library.aa : library.economics;
@@ -33,17 +37,18 @@ export function LibraryBrowser() {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
-  function change(next: Omit<typeof view, "file"> & { file?: string }, replace = false) {
+  function change(next: Omit<typeof view, "file" | "level"> & { file?: string; level?: Level }, replace = false) {
     const params = new URLSearchParams();
     if (next.subject !== "economics") params.set("subject", next.subject);
     if (next.section !== "all") params.set("unit", next.section);
+    if (next.subject === "trig" && next.level && next.level !== "all") params.set("level", next.level);
     if (next.query) params.set("q", next.query);
     if (next.file) params.set("file", next.file);
     const url = location.pathname + (params.size ? `#${params}` : "");
     const state = { reader: Boolean(next.file && (!replace || history.state?.reader)) };
     if (replace) history.replaceState(state, "", url);
     else history.pushState(state, "", url);
-    setView({ file: "", ...next });
+    setView({ file: "", level: "all", ...next });
   }
 
   function close() {
@@ -71,17 +76,44 @@ export function LibraryBrowser() {
 
   return (
     <>
-      {active && <ResourceReader item={active} related={allFiles.filter(row => row.title === active.title)}
+      {active && <ResourceReader item={active} related={active.key.startsWith("trig-") ? library.trig : allFiles.filter(row => row.title === active.title)}
         select={key => change({ ...view, file: key }, true)} close={close} />}
       <nav className={styles.subjects} aria-label="Subject">
         <button aria-pressed={subject === "economics"} onClick={() => switchTo("economics")}>Economics HL <small>{library.economics.length}</small></button>
-        <button aria-pressed={subject !== "economics"} onClick={() => switchTo("aa")}>Maths SL <small>{library.aa.length + papers.length}</small></button>
+        <button aria-pressed={subject !== "economics"} onClick={() => switchTo("aa")}>Maths <small>{library.aa.length + papers.length + library.trig.length}</small></button>
       </nav>
       {subject !== "economics" && <nav className={styles.collections} aria-label="Maths collection">
         <button aria-pressed={classroom} onClick={() => switchTo("aa")}>Year 13 · AA SL <small>{library.aa.length}</small></button>
-        <button aria-pressed={pastPapers} onClick={() => switchTo("maths")}>Past papers <small>{papers.length}</small></button>
+        <button aria-pressed={pastPapers} onClick={() => switchTo("maths")}>SL past papers <small>{papers.length}</small></button>
+        <button aria-pressed={trig} onClick={() => switchTo("trig")}>Trigonometry <small>{library.trig.length}</small></button>
       </nav>}
-      <div className={styles.workspace}>
+      {trig ? <div className={styles.workspace}>
+        <aside>
+          <h2>Trigonometry</h2>
+          <p>SL &amp; HL · 2013–2026<br /> Questions with worked solutions</p>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden />
+            <input type="search" maxLength={90} aria-label="Search trigonometry" placeholder="Search topics" value={query}
+              onChange={event => change({ ...view, query: event.target.value }, true)} />
+          </label>
+          <div className={styles.levels} role="group" aria-label="Show topics containing these questions">
+            {(["all", "sl", "hl"] as const).map(level => <button key={level} aria-pressed={level === view.level}
+              onClick={() => change({ ...view, level })}>{level === "all" ? "All" : `Has ${level.toUpperCase()}`}</button>)}
+          </div>
+        </aside>
+        <div className={styles.results}>
+          <p aria-live="polite">{topics.length} {topics.length === 1 ? "section" : "sections"} · {topics.reduce((sum, row) => sum + row.questions, 0)} questions in these PDFs</p>
+          {!topics.length && <button className={styles.reset} onClick={() => switchTo("trig")}>No matches. Show all topics</button>}
+          {topics.map(row => <button className={styles.topic} key={row.key} data-file={row.key} aria-haspopup="dialog"
+            onPointerEnter={() => warmReader(row)} onFocus={() => warmReader(row)} onClick={() => change({ ...view, file: row.key })}>
+            <span className={styles.number}>{String(row.number).padStart(2, "0")}</span>
+            <span><strong>{row.title}</strong>
+              <small>{row.questions} questions · {row.sl ? "SL + HL" : "HL only"} · {row.pages} pages</small>
+            </span>
+            <ArrowRight size={18} aria-hidden />
+          </button>)}
+        </div>
+      </div> : <div className={styles.workspace}>
         <aside>
           <label className={styles.search}>
             <Search size={18} aria-hidden />
@@ -124,7 +156,7 @@ export function LibraryBrowser() {
             </section>;
           })}
         </div>
-      </div>
+      </div>}
     </>
   );
 }

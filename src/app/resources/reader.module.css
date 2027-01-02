@@ -8,7 +8,7 @@
 .reader::backdrop { background:rgb(30 26 21 / 62%); }
 .reader header, .tools, .reader header a { display:flex; align-items:center; gap:12px; }
 .reader header { padding:10px 16px; border-bottom:1px solid var(--color-rule); }
-.title { min-width:0; flex:1; display:grid; gap:3px; font-size:16px; }
+.title { min-width:0; flex:1; display:grid; grid-template-columns:minmax(0, 1fr); gap:3px; font-size:16px; }
 .title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .title span, .title select { font-size:14px; color:var(--color-accent-deep); }
 .reader select { max-width:100%; width:fit-content; cursor:pointer; padding:4px 0; background:transparent; min-height:32px; font-weight:600; }
@@ -27,8 +27,13 @@
 .paper p { position:absolute; inset:0; display:grid; place-items:center; }
 .canvas { position:absolute; inset:0; }
 .paper canvas, .paper img { display:block; width:100%; height:auto; }
-.canvas:not(:empty) ~ * { display:none; }
+.canvas:not(:empty) ~ img, .canvas:not(:empty) ~ p { display:none; }
 .reader p { text-align:center; padding:18px; }
+.jump { display:flex; flex:none; align-items:center; justify-content:center; gap:8px; padding:0 10px 6px; }
+.reader .jump select { width: min(440px,100%); min-width:0; min-height:44px; padding:6px 8px; border:1px solid var(--color-rule); border-radius:8px; font-size:15px; }
+.reader .jump button { background:var(--color-accent-soft); color:var(--color-accent-deep); font-size:14px; padding:6px 12px; }
+.reader .paper .indexLink { position:absolute; left:8%; width:84%; min-height:0; min-width:0; margin:0; padding:0; border:0; background:transparent; border-radius:0; }
+.reader .paper .indexLink:hover { background:rgb(167 126 32 / 14%); }
 .reader table { background:white; font-size:14px; border-collapse:collapse; }
 .reader td { border:1px solid var(--color-rule); min-width:180px; max-width:360px; padding:10px; vertical-align:top; overflow-wrap:anywhere; white-space:pre-wrap; }
 .reader tr:first-child, .reader td:first-child { font-weight:600; background:var(--color-card); }
@@ -44,4 +49,9 @@
   .title strong { white-space:normal; line-height:1.25; }
   .title select { font-size:16px; min-height:38px; }
   .tools input { width:38px; }
+}
+@media(max-width:365px) {
+  .reader .tools button { padding:0; font-size:13px; }
+  .reader .tools form { font-size:13px; }
+  .divider { display:none; }
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from "lucide-react";
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from "pdfjs-dist";
 import { openReaderKeys, readerWindow, type Resource } from "@/lib/resources";
+import jumps from "@/lib/trig-jumps.json";
 import ratios from "@/lib/page-ratios.json";
 import css from "./reader.module.css";
 
@@ -100,6 +101,8 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const [visible, setVisible] = useState({ page: 1, first: 1, last: 1 });
   const { page } = visible;
+  const entries = jumps[item.key as keyof typeof jumps];
+  const current = entries?.findLast(entry => entry.page <= page);
   const [zoom, setZoom] = useState(100);
   const [error, setError] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
@@ -223,6 +226,15 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
       <button aria-label="Fit width" onClick={() => setZoom(100)}>{zoom}%</button>
       <button aria-label="Zoom in" disabled={zoom >= 300} onClick={() => setZoom(zoom + 25)}><Plus /></button>
     </div>
+    {entries && <div className={css.jump}>
+      <select aria-label="Jump to question" value={current?.page ?? 1} onChange={event => go(Number(event.target.value))}>
+        <option value={1}>Index · Jump to question</option>
+        {entries.map(q => <option key={q.id} value={q.page}>{q.id} · {q.topic} · {q.level}</option>)}
+      </select>
+      {current && <button onClick={() => go(page < current.solution ? current.solution : current.page)}>
+        {page < current.solution ? "Solution" : "Question"}
+      </button>}
+    </div>}
     {error && <p role="alert">Couldn’t load the full preview. Reopen the file or download it above.</p>}
     <div ref={viewport} className={css.viewport} onScroll={track} tabIndex={0} role="region" aria-label="Document pages">
       <div className={css.stack} ref={stack} style={{ width: `${zoom}%`, maxWidth: `${zoom * 10}px` }}>
@@ -230,6 +242,10 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
           const n = index + 1;
           return <div key={n} className={css.paper} data-page={n} style={{ aspectRatio: `1 / ${ratio}` }}>
             {n >= visible.first && n <= visible.last && <SheetCanvas pdf={pdf} item={item} page={n} />}
+            {entries && n < entries[0].page && entries.filter(q => q.index === n).map(question =>
+              <button key={question.id} className={css.indexLink} tabIndex={-1}
+                aria-label={`Question ${question.id}: ${question.topic}`} title={`${question.id} · ${question.topic}`}
+                style={{ top: `${question.top}%`, height: `${question.height}%` }} onClick={() => go(question.page)} />)}
           </div>;
         })}
       </div>
@@ -239,6 +255,7 @@ function PdfReader({ item, active }: { item: Resource; active: boolean }) {
 
 export function ResourceReader({ item, related, select, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const trig = item.key.startsWith("trig-");
   const [visited, setVisited] = useState([item.key]);
   useLayoutEffect(() => {
     const node = dialog.current!;
@@ -267,11 +284,12 @@ export function ResourceReader({ item, related, select, close }: Props) {
       <button aria-label="Close reader" onClick={close}><X /></button>
       <div className={css.title}>
         <strong id="reader-title">{item.title}</strong>
-        {related.length > 1 ? <select aria-label="Related file" onChange={e => {
+        {related.length > 1 ? <select aria-label={trig ? "Trigonometry section" : "Related file"} onChange={e => {
           const key = e.target.value;
           setVisited(previous => openReaderKeys(previous, key));
           select(key);
-        }} value={item.key}>
+        }} value={trig ? "" : item.key}>
+          {trig && <option disabled value="">Section {related.indexOf(item) + 1} of {related.length}</option>}
           {related.map(r => <option key={r.key} value={r.key}>{r.label}</option>)}
         </select> : <span>{item.label}</span>}
       </div>
